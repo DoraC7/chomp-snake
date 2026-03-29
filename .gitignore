@@ -1,0 +1,10 @@
+# ── Chomp Snake .gitignore ──
+node_modules/
+.DS_Store
+*.bak
+*.map
+.env
+.netlify/
+server.js
+_gen_icons.js
+docs/

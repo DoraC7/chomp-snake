@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="34.56" fill="#E0E0CE"/>
+  <rect x="36" y="84" width="24" height="24" rx="3.5999999999999996" fill="#2C3E50"/>
+  <rect x="60" y="84" width="24" height="24" rx="3.5999999999999996" fill="#2C3E50"/>
+  <rect x="84" y="84" width="24" height="24" rx="3.5999999999999996" fill="#2C3E50"/>
+  <rect x="84" y="60" width="24" height="24" rx="3.5999999999999996" fill="#2C3E50"/>
+  <rect x="108" y="60" width="24" height="24" rx="3.5999999999999996" fill="#2C3E50"/>
+  <rect x="132" y="60" width="26.400000000000002" height="26.400000000000002" rx="4.800000000000001" fill="#2C3E50"/>
+  <circle cx="146.39999999999998" cy="68.4" r="4.800000000000001" fill="#E0E0CE"/>
+  <circle cx="146.39999999999998" cy="78" r="4.800000000000001" fill="#E0E0CE"/>
+  <circle cx="148.2" cy="68.4" r="2.16" fill="#2C3E50"/>
+  <circle cx="148.2" cy="78" r="2.16" fill="#2C3E50"/>
+  <line x1="158.39999999999998" y1="73.19999999999999" x2="170.39999999999998" y2="67.19999999999999" stroke="#3D0A13" stroke-width="1.7999999999999998" stroke-linecap="round"/>
+  <line x1="158.39999999999998" y1="73.19999999999999" x2="170.39999999999998" y2="79.19999999999999" stroke="#3D0A13" stroke-width="1.7999999999999998" stroke-linecap="round"/>
+  <ellipse cx="144" cy="126" rx="8.399999999999999" ry="6" fill="#3D0A13"/>
+  <ellipse cx="153.60000000000002" cy="126" rx="5.4" ry="4.199999999999999" fill="#3D0A13"/>
+  <ellipse cx="160.8" cy="126" rx="4.199999999999999" ry="3.3600000000000003" fill="#3D0A13"/>
+  <text x="96" y="174" text-anchor="middle" font-family="Courier New, monospace" font-weight="bold" font-size="13.200000000000001" fill="#2C3E50">CHOMP SNAKE</text>
+</svg>

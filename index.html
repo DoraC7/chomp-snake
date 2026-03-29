@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+
+  <!-- ══ Security Headers (meta-tag layer) ══ -->
+  <!-- Strict CSP: only same-origin scripts/styles, no inline, no eval -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none';
+                 script-src  'self';
+                 style-src   'self';
+                 img-src     'self' data: blob:;
+                 media-src   'self' blob:;
+                 font-src    'self';
+                 connect-src 'self';
+                 form-action 'none';
+                 base-uri    'self';
+                 frame-ancestors 'none';" />
+  <!-- Prevent clickjacking -->
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <!-- Prevent MIME-type sniffing -->
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <!-- No referrer leakage -->
+  <meta name="referrer" content="no-referrer" />
+  <!-- Upgrade to HTTPS when available -->
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
+
+  <!-- ══ App Meta ══ -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#E0E0CE" />
+  <title>大口吃螞蟻 | Chomp Snake</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon-192.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.svg" />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+
+  <div id="landscape-warning">
+    <span class="rotate-icon">📱</span>
+    <span class="rotate-text">請旋轉裝置</span>
+    <span class="rotate-sub">PLEASE ROTATE TO PORTRAIT</span>
+  </div>
+
+  <div id="app">
+
+    <!-- Top Bar (Mobile Stats) -->
+    <header id="top-bar">
+      <div class="top-stat">
+        <span class="top-label">SCORE</span>
+        <span class="top-value" id="stat-score">0</span>
+      </div>
+      <div class="top-stat">
+        <span class="top-label">BEST</span>
+        <span class="top-value" id="stat-best">0</span>
+        <span id="new-best-badge">&#9733; NEW</span>
+      </div>
+      <div class="top-stat">
+        <span class="top-label">COMBO</span>
+        <span class="top-value" id="stat-combo">x0</span>
+      </div>
+      <div class="top-stat rank-stat">
+        <span id="stat-rank-emoji">&#129370;</span>
+        <span id="stat-rank-label">幼蟲</span>
+      </div>
+    </header>
+
+    <!-- Combo bar + rank bar -->
+    <div id="bars-row">
+      <div id="combo-bar-wrap"><div id="combo-bar"></div></div>
+      <div id="rank-tier-bar-wrap"><div id="rank-tier-fill"></div></div>
+    </div>
+
+    <!-- HP row (poison mode only) -->
+    <div class="top-hp-row" id="hp-row" style="display:none;">
+      <span class="stat-label">HP</span>
+      <span id="stat-hp-hearts" class="hp-hearts"></span>
+    </div>
+
+    <!-- Game Canvas -->
+    <div id="canvas-wrapper">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+
+    <!-- Virtual D-Pad -->
+    <div id="dpad-container">
+      <div id="dpad">
+        <button class="dpad-btn" id="dpad-up" data-dir="up" aria-label="Up">&#9650;</button>
+        <div class="dpad-mid-row">
+          <button class="dpad-btn" id="dpad-left" data-dir="left" aria-label="Left">&#9664;</button>
+          <div class="dpad-center"></div>
+          <button class="dpad-btn" id="dpad-right" data-dir="right" aria-label="Right">&#9654;</button>
+        </div>
+        <button class="dpad-btn" id="dpad-down" data-dir="down" aria-label="Down">&#9660;</button>
+      </div>
+    </div>
+
+    <!-- Bottom Controls -->
+    <div id="bottom-controls">
+      <button id="btn-pause" aria-label="Pause / Resume">
+        <span id="pause-icon">&#9208;</span>
+        <span id="pause-label">PAUSE</span>
+      </button>
+      <button id="btn-menu" aria-label="Menu">
+        <span>&#9776;</span>
+        <span>MENU</span>
+      </button>
+      <button id="btn-mute" aria-label="Toggle Sound">
+        <span id="mute-icon">&#128266;</span>
+        <span id="mute-label">SOUND</span>
+      </button>
+    </div>
+
+    <!-- Side Menu (Slide-in Panel) -->
+    <div id="menu-overlay" class="hidden"></div>
+    <aside id="side-menu" class="hidden">
+      <button id="menu-close" aria-label="Close Menu">&#10005;</button>
+      <h1 class="game-title">CHOMP<br>SNAKE</h1>
+
+      <div class="divider"></div>
+
+      <section class="stats-block" aria-label="Statistics">
+        <div class="stat-row">
+          <span class="stat-label">LENGTH</span>
+          <span class="stat-value" id="stat-length">3</span>
+        </div>
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- Mode Selector -->
+      <section class="mode-block" aria-label="Game Mode">
+        <p class="section-label">── MODE ──</p>
+        <button class="mode-btn active" data-mode="classic">
+          <span class="mode-icon">&#9673;</span>CLASSIC
+          <span class="mode-sub">正常狩獵</span>
+        </button>
+        <button class="mode-btn" data-mode="tunnel">
+          <span class="mode-icon">&#9673;</span>TUNNEL
+          <span class="mode-sub">縮小隧道</span>
+        </button>
+        <button class="mode-btn" data-mode="frenzy">
+          <span class="mode-icon">&#9673;</span>FRENZY
+          <span class="mode-sub">暴食過載</span>
+        </button>
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- Skin Selector -->
+      <section class="skin-block" aria-label="Snake Skin">
+        <p class="section-label">── SKIN ──</p>
+        <div class="skin-btn-row">
+          <button class="skin-btn active" data-skin="block">方塊</button>
+          <button class="skin-btn" data-skin="neon">霓虹</button>
+          <button class="skin-btn" data-skin="retro">復古</button>
+          <button class="skin-btn" data-skin="stripe">條紋</button>
+          <button class="skin-btn" data-skin="lava">熔岩</button>
+          <button class="skin-btn" data-skin="ice">冰晶</button>
+          <button class="skin-btn" data-skin="ghost">幽靈</button>
+        </div>
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- Speed -->
+      <section class="ctrl-block" aria-label="Game Controls">
+        <p class="section-label">── SPEED ──</p>
+        <div class="speed-btn-row">
+          <button class="speed-btn" data-speed="easy">EASY</button>
+          <button class="speed-btn active" data-speed="medium">MED</button>
+          <button class="speed-btn" data-speed="hard">HARD</button>
+        </div>
+
+        <div class="divider" style="margin: 10px 0 8px;"></div>
+
+        <p class="section-label">── POISON ──</p>
+        <div class="poison-row">
+          <span class="ctrl-label">毒蟲模式</span>
+          <span id="hp-hearts"></span>
+          <button id="btn-poison" class="poison-btn" aria-pressed="false">OFF</button>
+        </div>
+        <p class="poison-hint">吃到紅色毒蟲 -1 HP，HP 歸零即死</p>
+      </section>
+
+      <div class="divider"></div>
+
+      <section class="controls-block" aria-label="Controls">
+        <p class="section-label">── CONTROLS ──</p>
+        <p class="hint">滑動螢幕 或 使用虛擬方向鍵</p>
+        <p class="hint">鍵盤方向鍵也可操作</p>
+      </section>
+    </aside>
+
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(function(){});
+    }
+  </script>
+</body>
+</html>

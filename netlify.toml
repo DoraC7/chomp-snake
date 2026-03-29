@@ -1,0 +1,26 @@
+# Netlify build config
+[build]
+  publish = "."
+  command = "echo 'Static site — no build needed'"
+
+# SPA fallback (not needed for this game, but safe)
+[[redirects]]
+  from = "/sw.js"
+  to = "/sw.js"
+  status = 200
+
+# Cache static assets aggressively on CDN (immutable-like)
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=3600"
+
+[[headers]]
+  for = "/styles/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=3600"
+
+[[headers]]
+  for = "/icons/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
